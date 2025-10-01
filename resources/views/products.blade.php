@@ -15,31 +15,29 @@
     <!-- Product Input Form -->
     <div class="card shadow-sm mb-4">
       <div class="card-body">
-        <form class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label">Product ID</label>
-            <input type="text" class="form-control" placeholder="Enter Product ID">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">Product Name</label>
-            <input type="text" class="form-control" placeholder="Enter Product Name">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">Product Category</label>
-            <input type="text" class="form-control" placeholder="Enter Category">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Product Quantity</label>
-            <input type="number" class="form-control" placeholder="Enter Quantity">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Product Price</label>
-            <input type="number" step="0.01" class="form-control" placeholder="Enter Price">
-          </div>
-          <div class="col-12">
-            <button type="button" class="btn btn-primary me-2">Add Product</button>
-          </div>
-        </form>
+       <form class="row g-3" action="{{ route('products.store') }}" method="POST">
+  @csrf
+  <div class="col-md-6">
+    <label class="form-label">Product Name</label>
+    <input type="text" name="name" class="form-control" placeholder="Enter Product Name" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Product Category</label>
+    <input type="text" name="category" class="form-control" placeholder="Enter Category" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Product Quantity</label>
+    <input type="number" name="quantity" class="form-control" placeholder="Enter Quantity" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Product Price</label>
+    <input type="number" step="0.01" name="price" class="form-control" placeholder="Enter Price" required>
+  </div>
+  <div class="col-12">
+    <button type="submit" class="btn btn-primary me-2">Add Product</button>
+  </div>
+</form>
+
       </div>
     </div>
 
@@ -49,10 +47,11 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h5 class="card-title mb-0">Product List</h5>
           <!-- Search Bar -->
-          <form class="d-flex" role="search">
-            <input class="form-control me-2" type="search" placeholder="Search product name..." aria-label="Search">
-            <button class="btn btn-outline-primary" type="button">Search</button>
-          </form>
+          <form class="d-flex" action="{{ route('products.search') }}" method="GET" role="search">
+  <input class="form-control me-2" type="search" name="query" value="{{ $query ?? '' }}" placeholder="Search product name..." aria-label="Search">
+  <button class="btn btn-outline-primary" type="submit">Search</button>
+</form>
+
         </div>
         <div class="table-responsive">
           <table class="table table-bordered table-striped">
@@ -67,30 +66,31 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>101</td>
-                <td>Sample Product</td>
-                <td>Category A</td>
-                <td>10</td>
-                <td>500.00</td>
-                <td>
-                  <button class="btn btn-sm btn-warning me-1">Edit</button>
-                  <button class="btn btn-sm btn-danger">Delete</button>
-                </td>
-              </tr>
-              <tr>
-                <td>102</td>
-                <td>Another Product</td>
-                <td>Category B</td>
-                <td>5</td>
-                <td>250.00</td>
-                <td>
-                  <button class="btn btn-sm btn-warning me-1">Edit</button>
-                  <button class="btn btn-sm btn-danger">Delete</button>
-                </td>
-              </tr>
-              <!-- More rows can be added here -->
-            </tbody>
+  @forelse ($products as $product)
+    <tr>
+      <td>{{ $product['id'] }}</td>
+      <td>{{ $product['name'] }}</td>
+      <td>{{ $product['category'] }}</td>
+      <td>{{ $product['quantity'] }}</td>
+      <td>{{ number_format($product['price'], 2) }}</td>
+      <td>
+        <!-- Edit -->
+        <a href="{{ route('products.edit', $product['id']) }}" class="btn btn-sm btn-warning me-1">Edit</a>
+
+        <!-- Delete -->
+        <form action="{{ route('products.destroy', $product['id']) }}" method="POST" style="display:inline;">
+          @csrf
+          <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+        </form>
+      </td>
+    </tr>
+  @empty
+    <tr>
+      <td colspan="6" class="text-center">No products found</td>
+    </tr>
+  @endforelse
+</tbody>
+
           </table>
         </div>
       </div>
